@@ -1,0 +1,43 @@
+[project]
+name = "miniwx"
+version = "0.1.0"
+requires-python = "==3.13.*"
+dependencies = [
+    "dion",
+    "flash-attn-4>=4.0.0b43",
+    "numpy>=2.5.5",
+    "torch==2.14.*",
+    "tqdm>=4.70.2",
+    "wandb>=0.31.3",
+    "zarr>=3.4.2",
+]
+
+[dependency-groups]
+data = [
+    "gcsfs>=2026.12.0",
+]
+dev = [
+    "cartopy>=0.26.0",
+    "matplotlib>=3.11.2",
+    "ruff>=0.17.7",
+    "ty>=1.4.0",
+]
+
+[tool.uv]
+required-version = ">=0.13"
+environments = ["sys_platform == 'linux'"]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu126" }
+dion = { git = "https://github.com/microsoft/dion.git", rev = "e730c6090ed3c114841a3c0c5362d8608560a704" }
+
+[tool.ty.rules]
+incompatible-mutable-override = "ignore"
+
+[tool.ruff.lint.isort]
+known-third-party = ["wandb"]

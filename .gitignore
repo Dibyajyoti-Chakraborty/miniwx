@@ -1,0 +1,20 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Environments
+.DS_Store
+.venv
+.ruff_cache/
+.cache/
+wandb/
+logs/
+experiments/
+data/*.zarr*
+*.pt
+
+scratch/

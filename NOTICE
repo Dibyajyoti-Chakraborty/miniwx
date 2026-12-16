@@ -1,0 +1,51 @@
+miniwx
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This product includes material derived from third-party data, attributed below.
+
+Data
+
+ERA5 is downloaded from WeatherBench 2 and is not distributed with this
+repository; it is subject to the Copernicus licence:
+https://storage.googleapis.com/weatherbench2/datasets/era5/LICENSE
+
+data/ifs_ens_scores.json contains scores computed from ECMWF IFS-ENS forecasts
+(TIGGE terms: https://storage.googleapis.com/weatherbench2/datasets/ifs_ens/LICENSE)
+and HRES analysis (ECMWF terms:
+https://storage.googleapis.com/weatherbench2/datasets/hres_t0/LICENSE) for 2021,
+obtained through WeatherBench 2. Scores are only used for evaluation purposes.
+This file is not covered by the Apache 2.0 licence of this repository; it
+remains subject to the ECMWF terms below and is for non-commercial use only.
+
+This work is based on TIGGE data. TIGGE (The Interactive Grand Global Ensemble)
+is an initiative of the World Weather Research Programme (WWRP).
+
+IFS-ENS (TIGGE):
+  Copyright © 2026 European Centre for Medium-Range Weather Forecasts (ECMWF).
+  Source: www.ecmwf.int
+  Licence: This data is published under a Creative Commons Attribution
+  Non-Commercial 4.0 International (CC BY NC 4.0).
+  https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+HRES analysis:
+  Copyright © 2026 European Centre for Medium-Range Weather Forecasts (ECMWF).
+  Source: www.ecmwf.int
+  Licence: This data is published under a Creative Commons Attribution 4.0
+  International (CC BY 4.0). https://creativecommons.org/licenses/by/4.0/
+
+Modifications: The WeatherBench 2 1.5° (240x121) fields were conservatively
+regridded to the 2.8125° (128x64) ERA5 grid, restricted to 19 channels, and
+reduced to per-lead verification scores over 700 initializations in 2021.
+
+Material in this repository contains modified Copernicus Climate Change Service
+information (2026). Neither the European Commission nor ECMWF is responsible
+for any use that may be made of the Copernicus information or data it contains.
+ECMWF does not accept any liability whatsoever for any error or omission in the
+data, their availability, or for any loss or damage arising from their use.
+
+Figures
+
+All figures in docs/ were created by NVIDIA. docs/banner.png was generated
+with OpenAI's image model (gpt-image). The others were made with Matplotlib
+from miniwx forecasts; map coastlines are from Natural Earth (public domain)
+via Cartopy.
