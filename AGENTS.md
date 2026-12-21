@@ -16,6 +16,7 @@ After modifying any Python file, run the following checks:
 uv run ruff format <file>
 uv run ruff check --fix
 uv run ty check
+uv run ty check --extra-search-path records/15min records/15min
 ```
 
 Fix all formatting, linting, and type errors before continuing.

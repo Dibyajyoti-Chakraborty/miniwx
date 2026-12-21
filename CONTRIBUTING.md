@@ -3,7 +3,12 @@
 ## Pull Requests
 
 * miniwx is a minimal, readable baseline, not a framework. Changes that add complexity for a small gain may be declined.
-* A record includes its changes to `train.py` or `dataset.py`, a leaderboard row, and a folder `records/15min/YYYY-MM-DD_<name>/` with the run's `log.txt` and `result.json` from `experiments/<name>/`, and a short `README.md` describing the change. Scores vary between seeds, so we may rerun a record on other seeds before accepting it.
+* A record includes its changes to `records/15min/train.py` or `records/15min/dataset.py`, a leaderboard row with its mean score, and a folder `records/15min/YYYY-MM-DD_<name>/`. The folder holds one seed's `log.txt` and `result.json` from `experiments/<name>/`, and a short `README.md` describing the change and listing every seed's score.
+* A record must beat the current best score at p < 0.05 with a one-sided, one-sample t-test over at least 3 seeds. Check with:
+  ```bash
+  uv run --with scipy python -c "from scipy.stats import ttest_1samp; print(ttest_1samp([<scores>], <best>, alternative='greater').pvalue)"
+  ```
+  We may rerun a record on other seeds before accepting it.
 * Declare any parts with substantial AI contribution that you have not reviewed.
 
 ## Signing Off Your Work
