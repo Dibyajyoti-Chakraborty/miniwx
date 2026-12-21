@@ -8,7 +8,7 @@ Organizational minimalism and the small scale is what makes this possible. Every
 
 ## Forecast Leaderboard (15 minutes)
 
-The goal is the best probabilistic forecast within 15 minutes of training on 8×H100. Evaluation uses 16-member, 15-day ensemble forecasts initialized every 00/12z in 2021. Validation time is not included in the total time.
+The base model in [`train.py`](train.py) and [`dataset.py`](dataset.py) stays fixed, and the current record is maintained in [`records/15min`](records/15min). The goal is the best probabilistic forecast within 15 minutes of training on 8×H100. Evaluation uses 16-member, 15-day ensemble forecasts initialized every 00/12z in 2021. Validation time is not included in the total time.
 
 We measure the fair continuous ranked probability score (CRPS) across nine variables $V$ (T2M, U10, MSLP, T850, V850, Q700, Z500, U500, T500) and 30 lead times $S$, from 12 hours to 15 days in 12-hour increments. The score compares these with IFS-ENS using the geometric mean of their ratios:
 
@@ -24,7 +24,7 @@ A score of zero indicates parity and positive values beat the IFS-ENS. **Higher 
 
 ### Rules
 
-- **Modify**. Edit only `train.py` and `dataset.py`: model, optimizer, loss, data loading, variable weights, etc. are all fair game.
+- **Modify**. Edit only `records/15min/train.py` and `records/15min/dataset.py`: model, optimizer, loss, data loading, variable weights, etc. are all fair game.
 - **Output**. Forecasts must exist at 6-hourly intervals from any initial condition, but need not be single-step autoregressive. None of the 63 output channels can be removed: 4 surface variables (t2m, u/v10m, mslp), z/u/v/t on 13 pressure levels, and q >400 hPa.
 - **Score**. A single final checkpoint must produce the score from [`utils/eval.py`](utils/eval.py) on heldout data from every 00/12z initial condition in 2021. Records must beat the current best score by at least 1.0 to minimize inter-run variability. Submissions may be rerun on other seeds before they are accepted.
 
@@ -49,7 +49,8 @@ NOTICE AND DISCLAIMER: This software automatically retrieves, accesses or intera
 The default model trains for ~15 minutes on 8×H100, then evaluates the final checkpoint.
 
 ```bash
-uv run torchrun --standalone --nproc_per_node=8 train.py
+uv run torchrun --standalone --nproc_per_node=8 train.py                # base model
+uv run torchrun --standalone --nproc_per_node=8 records/15min/train.py  # current record
 ```
 
 For one GPU, use `uv run python train.py --gas 8` to accumulate gradients over 8 microbatches while keeping the same global batch size.
@@ -106,7 +107,7 @@ After a couple of hours, the log shows which experiments were `kept`, and a figu
 ├── scripts/      # bootstrap, data rechunking, and Slurm
 ├── data/         # normalization stats and IFS-ENS reference
 ├── docs/         # autoresearch instructions and figures
-└── records/      # logs of leaderboard runs
+└── records/      # current record code and logs of leaderboard runs
 ```
 
 ## License

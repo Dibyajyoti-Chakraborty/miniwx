@@ -36,6 +36,9 @@ explicit = true
 torch = { index = "pytorch-cu126" }
 dion = { git = "https://github.com/microsoft/dion.git", rev = "e730c6090ed3c114841a3c0c5362d8608560a704" }
 
+[tool.ty.src]
+exclude = ["records"]
+
 [tool.ty.rules]
 incompatible-mutable-override = "ignore"
 

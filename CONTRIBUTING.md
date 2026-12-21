@@ -3,7 +3,7 @@
 ## Pull Requests
 
 * miniwx is a minimal, readable baseline, not a framework. Changes that add complexity for a small gain may be declined.
-* A record includes its changes to `train.py` or `dataset.py`, a leaderboard row, and a folder `records/15min/YYYY-MM-DD_<name>/` with the run's `log.txt` and `result.json` from `experiments/<name>/`, and a short `README.md` describing the change. Scores vary between seeds, so we may rerun a record on other seeds before accepting it.
+* A record includes its changes to `records/15min/train.py` or `records/15min/dataset.py`, a leaderboard row, and a folder `records/15min/YYYY-MM-DD_<name>/` with the run's `log.txt` and `result.json` from `experiments/<name>/`, and a short `README.md` describing the change. Scores vary between seeds, so we may rerun a record on other seeds before accepting it.
 * Declare any parts with substantial AI contribution that you have not reviewed.
 
 ## Signing Off Your Work
