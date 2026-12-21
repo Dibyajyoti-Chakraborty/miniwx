@@ -62,9 +62,10 @@ def parse_args() -> argparse.Namespace:
     a("--ensembles",     type=int,   default=2)                   # ensemble members per initial condition
     a("--gas",           type=int,   default=1)                   # gradient accumulation steps
     # schedule
-    a("--steps",         type=int,   default=15000)               # total training steps
+    a("--steps",         type=int,   default=14000)               # total training steps
     a("--warmup",        type=int,   default=50)                  # linear LR warmup steps
     a("--decay",         type=float, default=0.4)                 # 1-sqrt LR cooldown, fraction of --steps (0 = none)
+    a("--rollout",       type=float, default=0.2)                 # 2-step rollout of half the ics, fraction of --steps
     a("--grad-norm",     type=float, default=float("inf"))        # grad clipping norm (inf = disabled)
     # eval
     a("--val-every",     type=int,   default=3000)                # validate every N steps (-1 = last step only)
@@ -461,15 +462,23 @@ def fair_es(pred: torch.Tensor, target: torch.Tensor, k: int) -> torch.Tensor:
     return q[:m].mean(0) - q[m:].sum(0) / (m * (m - 1))  # (n, C, H-k+1, W)
 
 
-def forward_loss(net, x, y, f, ensembles: int):
+def forward_loss(net, x, y, f, ensembles: int, rollout: bool):
     mean, std, r_std = stats()
     n, k = y.size(0), 3
-    cond = torch.cat([(x - mean) / std, f], 1).repeat(ensembles, 1, 1, 1)
+    cond = torch.cat([(x - mean) / std, f[:, 0]], 1).repeat(ensembles, 1, 1, 1)
     with autocast("cuda", dtype=torch.bfloat16):
         pred = net(cond).unflatten(0, (ensembles, n))  # (E, n, C, H, W)
     # Field Truncation AIFS-CRPS (arxiv.org/abs/2412.15832)
-    es = fair_es(pred, (y - truncate(x)) / r_std, k)
-    return (loss_weights(y.size(-2), k) * es).sum(dim=1).mean()
+    es = fair_es(pred, (y[:, 0] - truncate(x)) / r_std, k)
+    loss = (loss_weights(y.size(-2), k) * es).sum(dim=1).mean()
+    if not rollout:
+        return loss
+    s = n // 2
+    x1 = (truncate(x[:s]) + pred[:, :s] * r_std).flatten(0, 1)
+    x1 = torch.cat([x1[:, :HUMIDITY], F.softplus(x1[:, HUMIDITY:], beta=1e8)], 1)
+    x2 = advance(net, x1, f[:s, 1].repeat(ensembles, 1, 1, 1))
+    es = fair_es(x2.unflatten(0, (ensembles, s)) / r_std, y[:s, 1] / r_std, k)
+    return loss + (loss_weights(y.size(-2), k) * es).sum(dim=1).mean()
 
 
 def validate(netp, loader, ds: ERA5Rollout, members: int, step: int) -> None:
@@ -493,8 +502,7 @@ def advance(net, x, f) -> torch.Tensor:
     with autocast("cuda", dtype=torch.bfloat16):
         r = net(torch.cat([(x - mean) / std, f], 1))
     y = truncate(x) + r * r_std
-    y[:, HUMIDITY:] = F.softplus(y[:, HUMIDITY:], beta=1e8)
-    return y
+    return torch.cat([y[:, :HUMIDITY], F.softplus(y[:, HUMIDITY:], beta=1e8)], 1)
 
 
 def load(path):
@@ -568,6 +576,7 @@ def main(args):
     optimizer = setup_optimizer(model, args)
 
     decay = round(args.decay * args.steps)
+    rollout = round(args.rollout * args.steps)
     val_every = args.steps if args.val_every < 0 else args.val_every
 
     def lr_lambda(step: int) -> float:  # warmup-stable-decay
@@ -585,13 +594,13 @@ def main(args):
 
     netp = partial(advance, net)
 
-    def train_step(batches) -> tuple[torch.Tensor, torch.Tensor]:
+    def train_step(batches, rollout: bool = True) -> tuple[torch.Tensor, torch.Tensor]:
         optimizer.zero_grad(set_to_none=True)
         loss = torch.zeros((), device="cuda")
         for i, (x, y, f) in enumerate(batches, 1):
             net.require_backward_grad_sync = i == args.gas  # ty: ignore[invalid-assignment]
             x, y, f = (t.cuda(non_blocking=True) for t in (x, y, f))
-            micro = forward_loss(net, x, y, f, args.ensembles) / args.gas
+            micro = forward_loss(net, x, y, f, args.ensembles, rollout) / args.gas
             micro.backward()
             loss += micro.detach()
         gnorm = torch.nn.utils.clip_grad_norm_(model.parameters(), args.grad_norm)
@@ -612,7 +621,7 @@ def main(args):
     # train
     train_time, t0 = 0.0, time.perf_counter()
     for step in range(1, args.steps + 1):
-        loss, gnorm = train_step(next(batches))
+        loss, gnorm = train_step(next(batches), step > args.steps - rollout)
         scheduler.step()
         torch.cuda.synchronize()
         t1 = time.perf_counter()

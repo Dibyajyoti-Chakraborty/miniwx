@@ -23,6 +23,7 @@ A score of zero indicates parity and positive values beat the IFS-ENS. **Higher 
 | # | score (↑) | time (s) | Description | Date | Author + Info |
 |---|-------|----------|-------------|------|--------------|
 | 0 | -4.53 | 843 | base model, 10-seed mean | Nov 9 2026 | @stockeh, [log](records/15min/2026-11-09_baseline) |
+| 1 | -3.70 | 864 | split multistep cooldown (roll2w), 10-seed mean | Dec 21 2026 | @stockeh, [log](records/15min/2026-12-21_roll2w), [PR](https://github.com/NVlabs/miniwx/pull/3) |
 
 ### Rules
 

@@ -164,10 +164,10 @@ class ERA5(Dataset[tuple[torch.Tensor, torch.Tensor, torch.Tensor]]):
 
 
 class ERA5Rollout(ERA5):
-    """Val 2021 (x at t, truths at t+6h*steps, forcings at t+6h*(1..max(steps)))."""
+    """ERA5 (x at t, truths at t+6h*steps, forcings at t+6h*(1..max(steps)))."""
 
-    def __init__(self, steps: tuple[int, ...]):
-        super().__init__("val")
+    def __init__(self, steps: tuple[int, ...], split: Literal["train", "val"] = "val"):
+        super().__init__(split)
         self.steps = list(steps)
         self.lead_hours = [6 * s for s in steps]
 
@@ -201,7 +201,7 @@ def setup_dataloader(
     seed: int = 0,
 ) -> DataLoader:
     train = split == "train"
-    ds = ERA5("train") if train else ERA5Rollout(steps)
+    ds = ERA5Rollout((1, 2) if train else steps, split)
     val = range(stride * rank(), len(ds), stride * world_size())
     return DataLoader(
         ds,
